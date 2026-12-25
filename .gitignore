@@ -1,0 +1,13 @@
+build/
+build-*/
+dist/
+out/
+work/
+.cache/
+keystore.properties
+*.jks
+local.properties
+*.pkg.tar.zst
+packaging/arch/src/
+packaging/arch/pkg/
+compile_commands.json

@@ -1,0 +1,19 @@
+Data licences for the files under data/raw/ (shipped in assets/data)
+=====================================================================
+
+World Bank Open Data -- 29 indicator files (data/raw/*.json except the
+geometry file)
+  Publisher : The World Bank, World Bank Open Data (https://data.worldbank.org)
+  Source    : World Bank API v2, "most recent non-null value per economy"
+              (mrnev=1); snapshot taken 2026-11-20 (API lastupdated 2026-11-11)
+  Licence   : Creative Commons Attribution 4.0 International (CC BY 4.0)
+              https://creativecommons.org/licenses/by/4.0/
+  Changes   : the files are the API responses as downloaded; the application
+              reads them without altering the files.
+
+Natural Earth -- ne_110m_admin_0_countries (geometry)
+  Publisher : Natural Earth (https://www.naturalearthdata.com), v5.1.2
+  Licence   : Public domain
+
+The full provenance table (URLs, hashes, coverage) is kept in the
+documentation repository, file data/PROVENANCE.md.
