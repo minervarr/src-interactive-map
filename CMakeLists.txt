@@ -1,7 +1,7 @@
 # Equal Earth Atlas — root build.
 #
 # The framework (vk_canvas) and the font engine are the SIBLING repositories next to this folder
-# (../src-vulkan-canvas-engine, ../src-vulkan-font-engine), consumed unmodified through add_subdirectory.
+# (../src_VkCanvasLbLaw, ../src_VulkanFontEngine), consumed unmodified through add_subdirectory.
 #
 #   cmake -S . -B build -G Ninja -DVCE_SLANGC=/usr/bin/slangc
 #   cmake --build build
@@ -13,9 +13,9 @@ project(equal_earth_atlas CXX C)
 # ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
 # Override any of them with -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=... -DVKC_DIR=...
 get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src-vulkan-canvas-engine"   CACHE PATH "src-vulkan-canvas-engine checkout (sibling)")
-set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src-vulkan-font-engine" CACHE PATH "src-vulkan-font-engine checkout (sibling)")
-set(VKC_DIR         "${MINERVARR_ROOT}/src-vulkan-compute-engine"        CACHE PATH "src-vulkan-compute-engine checkout (sibling, optional)")
+set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout (sibling)")
+set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine checkout (sibling)")
+set(VKC_DIR         "${MINERVARR_ROOT}/src_VkCompute"        CACHE PATH "src_VkCompute checkout (sibling, optional)")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
