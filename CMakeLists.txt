@@ -1,21 +1,25 @@
-# Equal Earth Atlas — root build.
+# Equal Earth Atlas - root build.
 #
-# The framework (vk_canvas) and the font engine are the SIBLING repositories next to this folder
-# (../src_VkCanvasLbLaw, ../src_VulkanFontEngine), consumed unmodified through add_subdirectory.
+# The canvas framework is the SUBMODULE src_VkCanvasLbLaw (which itself bundles the font engine as its submodule
+# src_VulkanFontEngine). After cloning: git submodule update --init --recursive
 #
 #   cmake -S . -B build -G Ninja -DVCE_SLANGC=/usr/bin/slangc
-#   cmake --build build
-#   ./build/interactive_map
+#   cmake --build build                 # builds interactive_core + shaders + assets
+#
+# The windowed program (src/main.cc, Wayland) needs the Linux window glue, which is NOT part of this repository
+# (it is per platform): pass -DIM_GLUE_LINUX_DIR=<dir with the wayland glue CMakeLists> (working copy:
+# test_VkCanvasLbLaw/glue/linux; recipe: doc_VkCanvasLbLaw/recipes/RECIPE_LINUX_WAYLAND.tex). Without it only the
+# platform independent part is built. test_InteractiveMap supplies it for development.
 
 cmake_minimum_required(VERSION 3.22)
 project(equal_earth_atlas CXX C)
 
-# ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
-# Override any of them with -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=... -DVKC_DIR=...
-get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout (sibling)")
-set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine checkout (sibling)")
-set(VKC_DIR         "${MINERVARR_ROOT}/src_VkCompute"        CACHE PATH "src_VkCompute checkout (sibling, optional)")
+# ---- Bundled first-party library (submodule, named like its repository). Override with -DVK_CANVAS_DIR=...
+set(VK_CANVAS_DIR "${CMAKE_CURRENT_LIST_DIR}/src_VkCanvasLbLaw" CACHE PATH "src_VkCanvasLbLaw (submodule)")
+if(NOT EXISTS "${VK_CANVAS_DIR}/CMakeLists.txt")
+    message(FATAL_ERROR "src_VkCanvasLbLaw is empty: run  git submodule update --init --recursive")
+endif()
+set(IM_GLUE_LINUX_DIR "" CACHE PATH "Linux Wayland glue (platform repo / test_VkCanvasLbLaw/glue/linux); empty = no windowed program")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -34,11 +38,14 @@ if(NOT VCE_SLANGC OR VCE_SLANGC MATCHES "^C:/VulkanSDK")
     endif()
 endif()
 
-# core first: platform/linux links vk_canvas_engine.
-add_subdirectory(${VCE_ENGINE_DIR}/core ${CMAKE_BINARY_DIR}/vk_canvas_core)
-add_subdirectory(${VCE_ENGINE_DIR}/platform/linux ${CMAKE_BINARY_DIR}/vk_canvas_wayland)
+# The canvas engine (vk_canvas_engine, vk_canvas_text, ...) and, through it, the font engine
+# (FONT_ENGINE_DIR defaults to src_VkCanvasLbLaw/src_VulkanFontEngine).
+add_subdirectory(${VCE_ENGINE_DIR} ${CMAKE_BINARY_DIR}/vk_canvas_core)
 # app_shell: only its pure FrameScheduler (render on demand) is used here.
 add_subdirectory(${VCE_ENGINE_DIR}/app_shell ${CMAKE_BINARY_DIR}/app_shell EXCLUDE_FROM_ALL)
+if(IM_GLUE_LINUX_DIR)
+    add_subdirectory(${IM_GLUE_LINUX_DIR} ${CMAKE_BINARY_DIR}/linux_glue)   # vk_canvas_wayland
+endif()
 
 # Shaders compile into <build>/assets/shaders. FileAssetReader resolves assets
 # relative to the executable's own directory (/proc/self/exe), so the exe must
@@ -98,6 +105,7 @@ file(COPY ${WB_RAW} DESTINATION ${CMAKE_BINARY_DIR}/assets/data)
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts
      DESTINATION ${CMAKE_BINARY_DIR}/assets)
 
+if(TARGET vk_canvas_wayland)
 add_executable(interactive_map
     src/main.cc
 )
@@ -111,4 +119,5 @@ set_target_properties(interactive_map PROPERTIES
 
 if(NOT MSVC)
     target_compile_options(interactive_map PRIVATE -Wall -Wextra)
+endif()
 endif()
