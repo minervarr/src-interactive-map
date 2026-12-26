@@ -11,3 +11,6 @@ local.properties
 packaging/arch/src/
 packaging/arch/pkg/
 compile_commands.json
+.clangd
+__pycache__/
+*.pyc
